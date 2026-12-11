@@ -1,0 +1,46 @@
+<script>
+(function () {
+  var content = document.querySelector('.main-content');
+  if (!content) return;
+  var heads = content.querySelectorAll('h2[id], h3[id]');
+  if (heads.length < 2) return;
+
+  var nav = document.createElement('nav');
+  nav.id = 'page-toc';
+  nav.setAttribute('aria-label', 'On this page');
+  var title = document.createElement('div');
+  title.className = 'page-toc-title';
+  title.textContent = 'On this page';
+  nav.appendChild(title);
+
+  var ul = document.createElement('ul');
+  var links = {};
+  heads.forEach(function (h) {
+    var li = document.createElement('li');
+    li.className = 'toc-' + h.tagName.toLowerCase();
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/^#\s*/, '').trim();
+    li.appendChild(a);
+    ul.appendChild(li);
+    links[h.id] = a;
+  });
+  nav.appendChild(ul);
+  document.body.appendChild(nav);
+
+  var current = null;
+  function setActive(id) {
+    if (current === id) return;
+    if (current && links[current]) links[current].classList.remove('active');
+    current = id;
+    if (links[id]) links[id].classList.add('active');
+  }
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) setActive(e.target.id);
+    });
+  }, { rootMargin: '0px 0px -75% 0px', threshold: 0 });
+  heads.forEach(function (h) { observer.observe(h); });
+})();
+</script>
