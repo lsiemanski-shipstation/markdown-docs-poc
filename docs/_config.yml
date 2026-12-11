@@ -1,0 +1,6 @@
+title: Docs POC
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: true
