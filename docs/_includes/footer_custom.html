@@ -4,71 +4,100 @@
   var TOC_WIDTH = 170;    // px
   var GAP = 16;           // px between text and outline
 
-  var wrap = document.querySelector('.main-content-wrap');
-  var content = document.querySelector('.main-content');
-  if (!wrap || !content) return;
-  var heads = content.querySelectorAll('h2[id], h3[id]');
-  if (heads.length < 2) return;
-
-  var nav = document.createElement('nav');
-  nav.id = 'page-toc';
-  nav.setAttribute('aria-label', 'On this page');
-  var title = document.createElement('div');
-  title.className = 'page-toc-title';
-  title.textContent = 'On this page';
-  nav.appendChild(title);
-
-  var ul = document.createElement('ul');
-  var links = {};
-  heads.forEach(function (h) {
-    var li = document.createElement('li');
-    li.className = 'toc-' + h.tagName.toLowerCase();
-    var a = document.createElement('a');
-    a.href = '#' + h.id;
-    a.textContent = h.textContent.replace(/^#\s*/, '').trim();
-    li.appendChild(a);
-    ul.appendChild(li);
-    links[h.id] = a;
-  });
-  nav.appendChild(ul);
-  document.body.appendChild(nav);
-  nav.style.width = TOC_WIDTH + 'px';
-
-  // Remember the wrapper's original styles so we can restore them on resize.
-  var cs = getComputedStyle(wrap);
-  var basePaddingRight = parseFloat(cs.paddingRight) || 0;
-  var baseMaxWidth = parseFloat(cs.maxWidth);   // NaN when "none"
-  var reserve = TOC_WIDTH + GAP;
-
-  function layout() {
-    if (window.innerWidth < MIN_WIDTH) {
-      nav.classList.remove('visible');
-      wrap.style.paddingRight = '';
-      wrap.style.maxWidth = '';
+  function init() {
+    var wrap = document.querySelector('.main-content-wrap') ||
+               document.getElementById('main-content-wrap') ||
+               document.querySelector('.main-content');
+    var scope = document.querySelector('main') ||
+                document.querySelector('.main-content') || wrap;
+    if (!wrap || !scope) {
+      console.debug('[page-toc] no wrapper/scope found', !!wrap, !!scope);
       return;
     }
-    // Reserve room on the right of the content area and put the outline there.
-    wrap.style.paddingRight = (basePaddingRight + reserve) + 'px';
-    if (!isNaN(baseMaxWidth)) wrap.style.maxWidth = (baseMaxWidth + reserve) + 'px';
-    var rect = wrap.getBoundingClientRect();
-    nav.style.left = Math.max(0, rect.right - TOC_WIDTH - basePaddingRight / 2) + 'px';
-    nav.classList.add('visible');
-  }
-  layout();
-  window.addEventListener('resize', layout);
+    var heads = Array.prototype.slice.call(scope.querySelectorAll('h2, h3'));
+    console.debug('[page-toc] headings found:', heads.length);
+    if (heads.length < 2) return;
 
-  var current = null;
-  function setActive(id) {
-    if (current === id) return;
-    if (current && links[current]) links[current].classList.remove('active');
-    current = id;
-    if (links[id]) links[id].classList.add('active');
-  }
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) setActive(e.target.id);
+    // Make sure every heading has a unique id.
+    var used = {};
+    heads.forEach(function (h) {
+      if (!h.id) {
+        var base = h.textContent.trim().toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
+        var id = base, n = 1;
+        while (document.getElementById(id) || used[id]) { id = base + '-' + (n++); }
+        h.id = id;
+      }
+      used[h.id] = true;
     });
-  }, { rootMargin: '0px 0px -75% 0px', threshold: 0 });
-  heads.forEach(function (h) { observer.observe(h); });
+
+    var nav = document.createElement('nav');
+    nav.id = 'page-toc';
+    nav.setAttribute('aria-label', 'On this page');
+    var title = document.createElement('div');
+    title.className = 'page-toc-title';
+    title.textContent = 'On this page';
+    nav.appendChild(title);
+
+    var ul = document.createElement('ul');
+    var links = {};
+    heads.forEach(function (h) {
+      var li = document.createElement('li');
+      li.className = 'toc-' + h.tagName.toLowerCase();
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent.replace(/^#\s*/, '').trim();
+      li.appendChild(a);
+      ul.appendChild(li);
+      links[h.id] = a;
+    });
+    nav.appendChild(ul);
+    document.body.appendChild(nav);
+    nav.style.width = TOC_WIDTH + 'px';
+    console.debug('[page-toc] outline created');
+
+    var cs = getComputedStyle(wrap);
+    var basePaddingRight = parseFloat(cs.paddingRight) || 0;
+    var baseMaxWidth = parseFloat(cs.maxWidth);   // NaN when "none"
+    var reserve = TOC_WIDTH + GAP;
+
+    function layout() {
+      if (window.innerWidth < MIN_WIDTH) {
+        nav.classList.remove('visible');
+        wrap.style.paddingRight = '';
+        wrap.style.maxWidth = '';
+        return;
+      }
+      wrap.style.paddingRight = (basePaddingRight + reserve) + 'px';
+      if (!isNaN(baseMaxWidth)) wrap.style.maxWidth = (baseMaxWidth + reserve) + 'px';
+      var rect = wrap.getBoundingClientRect();
+      nav.style.left = Math.max(0, rect.right - TOC_WIDTH - basePaddingRight / 2) + 'px';
+      nav.classList.add('visible');
+    }
+    layout();
+    window.addEventListener('resize', layout);
+
+    var current = null;
+    function setActive(id) {
+      if (current === id) return;
+      if (current && links[current]) links[current].classList.remove('active');
+      current = id;
+      if (links[id]) links[id].classList.add('active');
+    }
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      }, { rootMargin: '0px 0px -75% 0px', threshold: 0 });
+      heads.forEach(function (h) { observer.observe(h); });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
 </script>
