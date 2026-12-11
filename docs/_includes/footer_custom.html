@@ -1,8 +1,8 @@
 <script>
 (function () {
-  var MIN_WIDTH = 1000;   // show the outline from this window width up
-  var TOC_WIDTH = 170;    // px
-  var GAP = 16;           // px between text and outline
+  var MIN_WIDTH = 1000;
+  var TOC_WIDTH = 170;
+  var GAP = 16;
 
   function init() {
     var wrap = document.querySelector('.main-content-wrap') ||
@@ -18,7 +18,6 @@
     console.info('[page-toc] headings found:', heads.length);
     if (heads.length < 2) return;
 
-    // Make sure every heading has a unique id.
     var used = {};
     heads.forEach(function (h) {
       if (!h.id) {
@@ -58,7 +57,7 @@
 
     var cs = getComputedStyle(wrap);
     var basePaddingRight = parseFloat(cs.paddingRight) || 0;
-    var baseMaxWidth = parseFloat(cs.maxWidth);   // NaN when "none"
+    var baseMaxWidth = parseFloat(cs.maxWidth);
     var reserve = TOC_WIDTH + GAP;
 
     function layout() {
