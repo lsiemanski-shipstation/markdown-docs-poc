@@ -1,5 +1,7 @@
 ---
 title: Docker
+parent: Setup
+nav_order: 2
 ---
 
 # Docker
