@@ -1,7 +1,12 @@
 <script>
 (function () {
+  var MIN_WIDTH = 1000;   // show the outline from this window width up
+  var TOC_WIDTH = 170;    // px
+  var GAP = 16;           // px between text and outline
+
+  var wrap = document.querySelector('.main-content-wrap');
   var content = document.querySelector('.main-content');
-  if (!content) return;
+  if (!wrap || !content) return;
   var heads = content.querySelectorAll('h2[id], h3[id]');
   if (heads.length < 2) return;
 
@@ -27,6 +32,30 @@
   });
   nav.appendChild(ul);
   document.body.appendChild(nav);
+  nav.style.width = TOC_WIDTH + 'px';
+
+  // Remember the wrapper's original styles so we can restore them on resize.
+  var cs = getComputedStyle(wrap);
+  var basePaddingRight = parseFloat(cs.paddingRight) || 0;
+  var baseMaxWidth = parseFloat(cs.maxWidth);   // NaN when "none"
+  var reserve = TOC_WIDTH + GAP;
+
+  function layout() {
+    if (window.innerWidth < MIN_WIDTH) {
+      nav.classList.remove('visible');
+      wrap.style.paddingRight = '';
+      wrap.style.maxWidth = '';
+      return;
+    }
+    // Reserve room on the right of the content area and put the outline there.
+    wrap.style.paddingRight = (basePaddingRight + reserve) + 'px';
+    if (!isNaN(baseMaxWidth)) wrap.style.maxWidth = (baseMaxWidth + reserve) + 'px';
+    var rect = wrap.getBoundingClientRect();
+    nav.style.left = Math.max(0, rect.right - TOC_WIDTH - basePaddingRight / 2) + 'px';
+    nav.classList.add('visible');
+  }
+  layout();
+  window.addEventListener('resize', layout);
 
   var current = null;
   function setActive(id) {
@@ -35,7 +64,6 @@
     current = id;
     if (links[id]) links[id].classList.add('active');
   }
-
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (e.isIntersecting) setActive(e.target.id);
