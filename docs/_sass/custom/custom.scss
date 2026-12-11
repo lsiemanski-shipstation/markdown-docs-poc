@@ -1,3 +1,23 @@
+/* ---- Wider content area ---------------------------------------------
+   Just the Docs caps the content at ~800px and centres it. From the large
+   breakpoint up, pin the sidebar to its normal width and let the content
+   use the remaining space, up to $content-max.
+   Change $content-max to taste (use 100% for no limit). */
+$content-max: 1400px;
+
+@media (min-width: 66.5rem) {
+  .side-bar {
+    width: 16.5rem !important;
+    min-width: 16.5rem !important;
+  }
+
+  .main {
+    margin-left: 16.5rem !important;
+    max-width: $content-max !important;
+  }
+}
+
+/* ---- Right-hand "On this page" outline ------------------------------- */
 #page-toc {
   display: none;
 
