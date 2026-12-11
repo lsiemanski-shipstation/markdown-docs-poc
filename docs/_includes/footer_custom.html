@@ -11,11 +11,11 @@
     var scope = document.querySelector('main') ||
                 document.querySelector('.main-content') || wrap;
     if (!wrap || !scope) {
-      console.debug('[page-toc] no wrapper/scope found', !!wrap, !!scope);
+      console.info('[page-toc] no wrapper/scope found', !!wrap, !!scope);
       return;
     }
     var heads = Array.prototype.slice.call(scope.querySelectorAll('h2, h3'));
-    console.debug('[page-toc] headings found:', heads.length);
+    console.info('[page-toc] headings found:', heads.length);
     if (heads.length < 2) return;
 
     // Make sure every heading has a unique id.
@@ -54,7 +54,7 @@
     nav.appendChild(ul);
     document.body.appendChild(nav);
     nav.style.width = TOC_WIDTH + 'px';
-    console.debug('[page-toc] outline created');
+    console.info('[page-toc] outline created');
 
     var cs = getComputedStyle(wrap);
     var basePaddingRight = parseFloat(cs.paddingRight) || 0;
