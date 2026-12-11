@@ -29,7 +29,7 @@ $content-max: 1400px;
     overflow-y: auto;
     font-size: 0.75rem;
     line-height: 1.4;
-    border-left: 1px solid #e6e1e8;
+    border-left: 1px solid #44434d;
     padding-left: 0.75rem;
     box-sizing: border-box;
   }
@@ -56,16 +56,16 @@ $content-max: 1400px;
   }
 
   a {
-    color: #5c5962;
+    color: #b8b6c0;
     text-decoration: none;
   }
 
   a:hover {
-    color: #7253ed;
+    color: #2c84fa;
   }
 
   a.active {
-    color: #7253ed;
+    color: #2c84fa;
     font-weight: 600;
   }
 }
